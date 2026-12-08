@@ -30,6 +30,14 @@ public class MockClientTools : IClientTools
         new("C003", "Sophie Bakker", "Balanced", [new("IWDA", 600), new("ASML", 60), new("NESN", 200)]),
     ];
 
+    private record Contact(string ClientId, string Date, string Channel, string Summary);
+
+    private static readonly List<Contact> Contacts =
+    [
+        new("C001", "2026-11-12", "Meeting", "Annual review. Wants to keep risk low."),
+        new("C002", "2026-11-28", "Phone", "Asked about reducing tech exposure."),
+    ];
+
     public JsonArray Definitions() => new JsonArray(
         new JsonObject
         {
@@ -76,6 +84,24 @@ public class MockClientTools : IClientTools
                 },
                 ["required"] = new JsonArray("ticker"),
             },
+        },
+        new JsonObject
+        {
+            ["name"] = "get_client_contact_history",
+            ["description"] = "Returns the past contact moments with one client (date, channel and summary), newest first.",
+            ["input_schema"] = new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject
+                {
+                    ["client_id"] = new JsonObject
+                    {
+                        ["type"] = "string",
+                        ["description"] = "The client id, for example C001.",
+                    },
+                },
+                ["required"] = new JsonArray("client_id"),
+            },
         });
 
     public string Execute(string name, JsonObject input) => name switch
@@ -83,6 +109,7 @@ public class MockClientTools : IClientTools
         "list_clients" => ListClients(),
         "get_portfolio" => GetPortfolio(ReadString(input, "client_id")),
         "get_stock_price" => GetStockPrice(ReadString(input, "ticker")),
+        "get_client_contact_history" => GetContactHistory(ReadString(input, "client_id")),
         _ => Serialize(new { error = $"Unknown tool '{name}'." }),
     };
 
@@ -113,6 +140,21 @@ public class MockClientTools : IClientTools
         Prices.TryGetValue(ticker, out var price)
             ? Serialize(new { ticker = ticker.ToUpperInvariant(), price, currency = "EUR" })
             : Serialize(new { error = $"No price available for '{ticker}'." });
+
+    private static string GetContactHistory(string clientId)
+    {
+        var client = Clients.FirstOrDefault(c => c.Id.Equals(clientId, StringComparison.OrdinalIgnoreCase));
+        if (client is null)
+            return Serialize(new { error = $"No client with id '{clientId}'." });
+
+        var contacts = Contacts
+            .Where(c => c.ClientId == client.Id)
+            .OrderByDescending(c => c.Date)
+            .Select(c => new { date = c.Date, channel = c.Channel, summary = c.Summary })
+            .ToList();
+
+        return Serialize(new { client = client.Name, contacts });
+    }
 
     private static string ReadString(JsonObject input, string key) =>
         input[key]?.GetValue<string>() ?? string.Empty;
