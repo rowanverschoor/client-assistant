@@ -10,6 +10,7 @@ Work in progress.
 
 ```bash
 cd backend/ClientAssistant.Api
+export ANTHROPIC_API_KEY=your-key-here
 dotnet run
 ```
 
@@ -23,4 +24,4 @@ npm install
 npx ng serve
 ```
 
-Open http://localhost:4200.
+Open http://localhost:4200. The dev server forwards `/api` to the API (see `proxy.conf.json`).
