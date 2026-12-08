@@ -30,9 +30,11 @@ You need the .NET 8 SDK, Node.js 22 and an Anthropic API key.
 
 ```bash
 cd backend/ClientAssistant.Api
-export ANTHROPIC_API_KEY=your-key-here
+dotnet user-secrets set ANTHROPIC_API_KEY "sk-ant-..."   # once
 dotnet run
 ```
+
+User secrets are stored outside the repository and are only loaded in the Development environment. An `ANTHROPIC_API_KEY` environment variable also works, and takes precedence over the stored secret.
 
 The API runs on http://localhost:5080. Check http://localhost:5080/api/health.
 

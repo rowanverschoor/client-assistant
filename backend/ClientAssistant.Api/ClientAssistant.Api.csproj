@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ClientAssistant.Api</RootNamespace>
+    <UserSecretsId>7477d6b6-1c75-4a52-afb4-0cb4c890aeb9</UserSecretsId>
   </PropertyGroup>
 
 </Project>
