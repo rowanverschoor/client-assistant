@@ -1,9 +1,11 @@
 using System.Text.Json;
 using ClientAssistant.Api.Models;
 using ClientAssistant.Api.Services;
+using ClientAssistant.Api.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton<IClientTools, MockClientTools>();
 builder.Services.AddHttpClient<AnthropicChatService>(client =>
 {
     client.BaseAddress = new Uri("https://api.anthropic.com/");

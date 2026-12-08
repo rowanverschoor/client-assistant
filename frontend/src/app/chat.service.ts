@@ -8,6 +8,7 @@ export interface ChatMessage {
 /** Events the API streams back, one per "data:" line. */
 export type StreamEvent =
   | { type: 'text'; text: string }
+  | { type: 'tool'; tool: string }
   | { type: 'done' }
   | { type: 'error'; text: string };
 

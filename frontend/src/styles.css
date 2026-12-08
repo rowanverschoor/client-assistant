@@ -4,6 +4,7 @@
   --text: #1d1b26;
   --muted: #6b6878;
   --accent: #7c4dff;
+  --accent-soft: #efe9ff;
   --border: #e4e1ee;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -49,6 +50,35 @@ body {
   padding: 4px;
 }
 
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.empty p {
+  margin: 0 0 4px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .msg {
   max-width: 85%;
   padding: 10px 14px;
@@ -69,6 +99,16 @@ body {
   margin: 0;
   white-space: pre-wrap;
   line-height: 1.5;
+}
+
+.tool {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
 }
 
 .typing {
