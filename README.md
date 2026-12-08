@@ -50,15 +50,6 @@ Open http://localhost:4200. The dev server forwards `/api` to the API (see `prox
 
 To use a different model, change `Anthropic:Model` in `appsettings.json`.
 
-## Deploy to Azure
-
-One way, with an Azure for Students subscription:
-
-1. Create an **App Service** (Linux, .NET 8) for the API. Under *Settings > Environment variables*, add `ANTHROPIC_API_KEY`, and set `Cors__AllowedOrigin` to the URL of the front end.
-2. Create a **Static Web App** for the front end, with `frontend` as the app location and `dist/frontend/browser` as the output location.
-3. Point the front end at the API: either link the App Service as the Static Web App's backend, or change the URL in `chat.service.ts`.
-4. Add deploy steps to `.github/workflows/ci.yml` with the `azure/webapps-deploy` and `Azure/static-web-apps-deploy` actions, using secrets for the publish profile and deployment token.
-
 ## Ideas to build next
 
 - A real data source behind `IClientTools`
