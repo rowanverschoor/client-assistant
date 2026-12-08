@@ -55,6 +55,7 @@ body {
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--border);
+  animation: appear 0.2s ease-out;
 }
 
 .msg.user {
@@ -72,6 +73,7 @@ body {
 
 .typing {
   color: var(--muted);
+  animation: pulse 1.2s ease-in-out infinite;
 }
 
 .composer {
@@ -108,4 +110,17 @@ body {
 .composer button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
 }

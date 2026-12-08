@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { ChatMessage, ChatService } from './chat.service';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChatMessage, ChatService, StreamEvent } from './chat.service';
 
 @Component({
   selector: 'app-root',
@@ -10,14 +10,15 @@ import { ChatMessage, ChatService } from './chat.service';
         <p>An AI assistant for relationship managers.</p>
       </header>
 
-      <section class="log">
+      <section class="log" #log>
         @for (message of messages(); track $index) {
           <article class="msg" [class.user]="message.role === 'user'">
-            <p>{{ message.content }}</p>
+            @if (message.content) {
+              <p>{{ message.content }}</p>
+            } @else if (busy() && $last) {
+              <p class="typing">Thinking…</p>
+            }
           </article>
-        }
-        @if (busy()) {
-          <article class="msg"><p class="typing">Thinking…</p></article>
         }
       </section>
 
@@ -38,6 +39,7 @@ import { ChatMessage, ChatService } from './chat.service';
 })
 export class App {
   private readonly chat = inject(ChatService);
+  private readonly log = viewChild<ElementRef<HTMLElement>>('log');
 
   protected readonly messages = signal<ChatMessage[]>([]);
   protected readonly draft = signal('');
@@ -50,21 +52,45 @@ export class App {
     }
 
     // The API is stateless, so every request carries the whole conversation.
-    const history: ChatMessage[] = [...this.messages(), { role: 'user', content }];
-    this.messages.set(history);
+    const history: ChatMessage[] = [...this.messages().filter((m) => m.content), { role: 'user', content }];
+
+    // Add the question plus an empty answer that fills up as text streams in.
+    this.messages.update((list) => [...list, { role: 'user', content }, { role: 'assistant', content: '' }]);
     this.draft.set('');
     this.busy.set(true);
+    this.scrollToBottom();
 
     try {
-      const reply = await this.chat.send(history);
-      this.messages.update((list) => [...list, { role: 'assistant', content: reply }]);
+      await this.chat.stream(history, (event) => this.handle(event));
     } catch {
-      this.messages.update((list) => [
-        ...list,
-        { role: 'assistant', content: 'Could not reach the API. Is it running?' },
-      ]);
+      this.updateLast((m) => ({ ...m, content: m.content || 'Could not reach the API. Is it running?' }));
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private handle(event: StreamEvent): void {
+    switch (event.type) {
+      case 'text':
+        this.updateLast((m) => ({ ...m, content: m.content + event.text }));
+        break;
+      case 'error':
+        this.updateLast((m) => ({ ...m, content: m.content ? `${m.content}\n${event.text}` : event.text }));
+        break;
+    }
+    this.scrollToBottom();
+  }
+
+  private updateLast(change: (message: ChatMessage) => ChatMessage): void {
+    this.messages.update((list) => list.map((m, i) => (i === list.length - 1 ? change(m) : m)));
+  }
+
+  private scrollToBottom(): void {
+    requestAnimationFrame(() => {
+      const element = this.log()?.nativeElement;
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
   }
 }
