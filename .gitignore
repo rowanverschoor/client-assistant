@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+appsettings.*.local.json
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Editors and OS
+.vs/
+.idea/
+.DS_Store
+
+# Secrets
+.env
